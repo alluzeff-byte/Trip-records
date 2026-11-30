@@ -1979,5 +1979,47 @@
     "attenders": ["Papa", "Mama", "Lesha", "Oksana"],
     "sites": ["Canary Wharf"],
     "pictures": "London_26(2)"
+  },
+  {
+    "name": "Kuala-Lumpur",
+    "latitude": 3.155,
+    "longitude": 101.7012,
+    "dates": ["07/11/2026", "08/11/2026"],
+    "attenders": ["Papa"],
+    "sites": [
+      "Chinatown,Merdeka Maybank Tower,Bukit Bintang,KLCC Park, Petronas Twin Towers,Sultan Abdul Samad Jamek Mosque,Merdeka Square,Merdeka Square"
+    ],
+    "pictures": "Kuala-Lumpur_26"
+  },
+  {
+    "name": "Miri",
+    "latitude": 4.3994,
+    "longitude": 113.9881,
+    "dates": ["08/11/2026", "13/11/2026"],
+    "attenders": ["Papa"],
+    "sites": [
+      "Marina Bay Park,Miri Waterfront,The Grand Old Lady,Miri City Fan Recreation Park,Miri Tua Pek Kong Temple"
+    ],
+    "pictures": "Miri_26"
+  },
+  {
+    "name": "Seria",
+    "latitude": 4.61548,
+    "longitude": 114.3174,
+    "dates": ["13/11/2026", "13/11/2026"],
+    "attenders": ["Papa"],
+    "sites": ["Billionth Barrel Monument"],
+    "pictures": "Seria_26"
+  },
+  {
+    "name": "Bandar Seri Begawan",
+    "latitude": 4.89673,
+    "longitude": 114.9369,
+    "dates": ["13/11/2026", "14/11/2026"],
+    "attenders": ["Papa"],
+    "sites": [
+      "Malay Technology Museum,Brunei Darussalam Maritime Museum,Omar Ali Saifuddien Mosque,Jambatan Pejalan Kaki,Royal Regalia Museum,Royal Wharf,Proboscis Monkey Sightings,Tasek Lama,Taman Jubli Perak,Jame' Asr Hassanil Bolkiah Mosque,Gadong Night Market"
+    ],
+    "pictures": "Bandar_26"
   }
 ]

@@ -20,7 +20,7 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CSV_DIR = os.path.join(ROOT, "csv")
 JSON_PATH = os.path.join(ROOT, "locations.json")
-CSV_FILE = "locations_temp10.csv"  # CSV in csv/ to merge; change this for each new file
+CSV_FILE = "locations_temp11.csv"  # CSV in csv/ to merge; change this for each new file
 LIST_FIELDS = ("dates", "attenders", "sites")
 MAX_LINE = 80
 
