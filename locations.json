@@ -1987,7 +1987,14 @@
     "dates": ["07/11/2026", "08/11/2026"],
     "attenders": ["Papa"],
     "sites": [
-      "Chinatown,Merdeka Maybank Tower,Bukit Bintang,KLCC Park, Petronas Twin Towers,Sultan Abdul Samad Jamek Mosque,Merdeka Square,Merdeka Square"
+      "Chinatown",
+      "Merdeka Maybank Tower",
+      "Bukit Bintang",
+      "KLCC Park",
+      "Petronas Twin Towers",
+      "Sultan Abdul Samad Jamek Mosque",
+      "Merdeka Square",
+      "Merdeka Square"
     ],
     "pictures": "Kuala-Lumpur_26"
   },
@@ -1998,7 +2005,11 @@
     "dates": ["08/11/2026", "13/11/2026"],
     "attenders": ["Papa"],
     "sites": [
-      "Marina Bay Park,Miri Waterfront,The Grand Old Lady,Miri City Fan Recreation Park,Miri Tua Pek Kong Temple"
+      "Marina Bay Park",
+      "Miri Waterfront",
+      "The Grand Old Lady",
+      "Miri City Fan Recreation Park",
+      "Miri Tua Pek Kong Temple"
     ],
     "pictures": "Miri_26"
   },
@@ -2018,7 +2029,17 @@
     "dates": ["13/11/2026", "14/11/2026"],
     "attenders": ["Papa"],
     "sites": [
-      "Malay Technology Museum,Brunei Darussalam Maritime Museum,Omar Ali Saifuddien Mosque,Jambatan Pejalan Kaki,Royal Regalia Museum,Royal Wharf,Proboscis Monkey Sightings,Tasek Lama,Taman Jubli Perak,Jame' Asr Hassanil Bolkiah Mosque,Gadong Night Market"
+      "Malay Technology Museum",
+      "Brunei Darussalam Maritime Museum",
+      "Omar Ali Saifuddien Mosque",
+      "Jambatan Pejalan Kaki",
+      "Royal Regalia Museum",
+      "Royal Wharf",
+      "Proboscis Monkey Sightings",
+      "Tasek Lama",
+      "Taman Jubli Perak",
+      "Jame' Asr Hassanil Bolkiah Mosque",
+      "Gadong Night Market"
     ],
     "pictures": "Bandar_26"
   }
