@@ -5,3 +5,6 @@ Thumbs.db
 
 # Local Netlify folder
 .netlify
+
+# Trip photos live in Cloudflare R2 (see build_image_manifest.py); keep local copies out of git
+images/
