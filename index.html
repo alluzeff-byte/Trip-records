@@ -351,9 +351,9 @@
 // 'github' (option A): list each folder through the GitHub API.
 // 'r2'     (option B): read images.json (build_image_manifest.py) and load
 //                      images from the public R2 bucket at R2_BASE_URL.
-const IMAGE_SOURCE = 'github';
+const IMAGE_SOURCE = 'r2';
 const GITHUB_API_IMAGES = 'https://api.github.com/repos/alluzeff-byte/Trip-records/contents/images/';
-const R2_BASE_URL = 'https://YOUR-BUCKET-PUBLIC-URL/'; // e.g. https://pub-xxxx.r2.dev/ — must end with '/'
+const R2_BASE_URL = 'https://pub-e4d9cb53efb54721a1189e2d06a19e22.r2.dev/'; // must end with '/'
 const GOTRUE   = window.location.origin + '/.netlify/identity';
 const IS_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 
