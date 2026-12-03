@@ -347,7 +347,13 @@
 </div>
 
 <script>
+// ── Image source ─────────────────────────────────────────────────────────────
+// 'github' (option A): list each folder through the GitHub API.
+// 'r2'     (option B): read images.json (build_image_manifest.py) and load
+//                      images from the public R2 bucket at R2_BASE_URL.
+const IMAGE_SOURCE = 'github';
 const GITHUB_API_IMAGES = 'https://api.github.com/repos/alluzeff-byte/Trip-records/contents/images/';
+const R2_BASE_URL = 'https://YOUR-BUCKET-PUBLIC-URL/'; // e.g. https://pub-xxxx.r2.dev/ — must end with '/'
 const GOTRUE   = window.location.origin + '/.netlify/identity';
 const IS_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 
@@ -458,6 +464,39 @@ function buildAttendersFilters(names) {
 // ── Folder image cache ───────────────────────────────────────────────────────
 const folderImageCache = new Map();
 
+// Option A: list one folder through the GitHub API.
+async function loadFolderFromGitHub(name) {
+    const res = await fetch(GITHUB_API_IMAGES + encodeURIComponent(name));
+    if (!res.ok) {
+        const body = await res.text();
+        let msg; try { msg = JSON.parse(body).message; } catch { msg = body; }
+        return { error: `GitHub API ${res.status}: ${msg}` };
+    }
+    const files = await res.json();
+    return files
+        .filter(f => f.type === 'file' && /\.(jpe?g|png|gif|webp|avif)$/i.test(f.name))
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map(f => f.download_url);
+}
+
+// Option B: look the folder up in images.json (fetched once, keys lower-cased).
+let r2ManifestPromise = null;
+function loadR2Manifest() {
+    if (!r2ManifestPromise) {
+        r2ManifestPromise = fetch('images.json', { cache: 'no-cache' })
+            .then(res => { if (!res.ok) throw new Error(`images.json ${res.status}`); return res.json(); })
+            .then(data => new Map(Object.entries(data).map(([folder, files]) => [folder.toLowerCase(), { folder, files }])))
+            .catch(err => { r2ManifestPromise = null; throw err; });
+    }
+    return r2ManifestPromise;
+}
+
+async function loadFolderFromR2(name) {
+    const entry = (await loadR2Manifest()).get(name.toLowerCase());
+    if (!entry) return { error: `Folder "${name}" not in images.json` };
+    return entry.files.map(f => R2_BASE_URL + encodeURIComponent(entry.folder) + '/' + encodeURIComponent(f));
+}
+
 async function fetchFolderImages(folders) {
     const urls = [];
     for (const folder of folders) {
@@ -466,18 +505,9 @@ async function fetchFolderImages(folders) {
         const key = name.toLowerCase();
         if (!folderImageCache.has(key)) {
             try {
-                const res = await fetch(GITHUB_API_IMAGES + encodeURIComponent(name));
-                if (!res.ok) {
-                    const body = await res.text();
-                    let msg; try { msg = JSON.parse(body).message; } catch { msg = body; }
-                    folderImageCache.set(key, { error: `GitHub API ${res.status}: ${msg}` });
-                } else {
-                    const files = await res.json();
-                    folderImageCache.set(key, files
-                        .filter(f => f.type === 'file' && /\.(jpe?g|png|gif|webp|avif)$/i.test(f.name))
-                        .sort((a, b) => a.name.localeCompare(b.name))
-                        .map(f => f.download_url));
-                }
+                folderImageCache.set(key, IMAGE_SOURCE === 'r2'
+                    ? await loadFolderFromR2(name)
+                    : await loadFolderFromGitHub(name));
             } catch (err) { folderImageCache.set(key, { error: err.message }); }
         }
         const cached = folderImageCache.get(key);
