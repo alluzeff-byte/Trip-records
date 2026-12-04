@@ -216,9 +216,14 @@
         .gallery-nav.hidden { visibility: hidden; }
         #gallery-view {
             flex: 1; display: flex; align-items: center; justify-content: center;
-            min-height: 320px; padding: 14px 0;
+            min-height: 320px; padding: 14px 0; overflow: hidden;
         }
-        #gallery-img { display: none; max-width: 100%; max-height: 68vh; object-fit: contain; border-radius: 2px; }
+        #gallery-img {
+            display: none; max-width: 100%; max-height: 68vh; object-fit: contain; border-radius: 2px;
+            transform-origin: 0 0; user-select: none; -webkit-user-drag: none; touch-action: none;
+        }
+        #gallery-img.zoomed { cursor: grab; }
+        #gallery-img.panning { cursor: grabbing; }
         #gallery-loading { color: rgba(255,255,255,0.5); font-size: 13px; }
         #gallery-error { display: none; color: #ff8080; font-size: 13px; text-align: center; padding: 0 20px; line-height: 1.6; }
         #gallery-counter { text-align: center; color: rgba(255,255,255,0.45); font-size: 11.5px; padding: 6px 0 10px; letter-spacing: 0.5px; }
@@ -551,7 +556,61 @@ const galleryCounter = document.getElementById('gallery-counter');
 const galleryPrev    = document.getElementById('gallery-prev');
 const galleryNext    = document.getElementById('gallery-next');
 
+// ── Zoom & pan (mouse wheel / trackpad pinch to zoom, drag to pan, double-click to reset)
+const ZOOM_MIN = 1, ZOOM_MAX = 8;
+let zoomScale = 1, zoomX = 0, zoomY = 0, panStart = null;
+
+function applyZoom() {
+    // Keep the zoomed image covering its original box so it can't be dragged away.
+    const w = galleryImg.offsetWidth, h = galleryImg.offsetHeight;
+    zoomX = Math.min(0, Math.max(w * (1 - zoomScale), zoomX));
+    zoomY = Math.min(0, Math.max(h * (1 - zoomScale), zoomY));
+    galleryImg.style.transform = zoomScale === 1 ? '' : `translate(${zoomX}px, ${zoomY}px) scale(${zoomScale})`;
+    galleryImg.classList.toggle('zoomed', zoomScale > 1);
+}
+
+function resetZoom() { zoomScale = 1; zoomX = 0; zoomY = 0; panStart = null; galleryImg.classList.remove('panning'); applyZoom(); }
+
+// Zoom to `newScale`, keeping the image point under (clientX, clientY) fixed on screen.
+function zoomAt(clientX, clientY, newScale) {
+    newScale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, newScale));
+    const rect = galleryImg.getBoundingClientRect();
+    const lx = (clientX - rect.left) / zoomScale, ly = (clientY - rect.top) / zoomScale;
+    zoomX += (zoomScale - newScale) * lx;
+    zoomY += (zoomScale - newScale) * ly;
+    zoomScale = newScale;
+    applyZoom();
+}
+
+galleryView.addEventListener('wheel', e => {
+    if (galleryImg.style.display === 'none') return;
+    e.preventDefault();
+    const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY; // Firefox reports lines
+    zoomAt(e.clientX, e.clientY, zoomScale * Math.exp(-dy * 0.0015));
+}, { passive: false });
+
+galleryImg.addEventListener('dblclick', e => {
+    if (zoomScale > 1) resetZoom(); else zoomAt(e.clientX, e.clientY, 2.5);
+});
+
+galleryImg.addEventListener('pointerdown', e => {
+    if (zoomScale === 1 || e.button !== 0) return;
+    panStart = { x: e.clientX - zoomX, y: e.clientY - zoomY };
+    galleryImg.setPointerCapture(e.pointerId);
+    galleryImg.classList.add('panning');
+});
+galleryImg.addEventListener('pointermove', e => {
+    if (!panStart) return;
+    zoomX = e.clientX - panStart.x; zoomY = e.clientY - panStart.y;
+    applyZoom();
+});
+const endPan = () => { panStart = null; galleryImg.classList.remove('panning'); };
+galleryImg.addEventListener('pointerup', endPan);
+galleryImg.addEventListener('pointercancel', endPan);
+galleryImg.addEventListener('dragstart', e => e.preventDefault());
+
 function resetGallery() {
+    resetZoom();
     galleryImg.style.display = 'none'; galleryImg.src = '';
     galleryError.style.display = 'none'; galleryLoading.style.display = 'none';
     galleryView.style.display = 'flex';
