@@ -569,7 +569,11 @@ function applyZoom() {
     galleryImg.classList.toggle('zoomed', zoomScale > 1);
 }
 
-function resetZoom() { zoomScale = 1; zoomX = 0; zoomY = 0; panStart = null; galleryImg.classList.remove('panning'); applyZoom(); }
+function resetZoom() {
+    zoomScale = 1; zoomX = 0; zoomY = 0; panStart = null;
+    pointers.clear(); pinch = null;
+    galleryImg.classList.remove('panning'); applyZoom();
+}
 
 // Zoom to `newScale`, keeping the image point under (clientX, clientY) fixed on screen.
 function zoomAt(clientX, clientY, newScale) {
@@ -589,24 +593,82 @@ galleryView.addEventListener('wheel', e => {
     zoomAt(e.clientX, e.clientY, zoomScale * Math.exp(-dy * 0.0015));
 }, { passive: false });
 
+function toggleZoomAt(clientX, clientY) {
+    if (zoomScale > 1) resetZoom(); else zoomAt(clientX, clientY, 2.5);
+}
+
+// Phones fire their own double-tap below; ignore the dblclick some browsers add after it.
+let ignoreDblClickUntil = 0;
 galleryImg.addEventListener('dblclick', e => {
-    if (zoomScale > 1) resetZoom(); else zoomAt(e.clientX, e.clientY, 2.5);
+    if (performance.now() < ignoreDblClickUntil) return;
+    toggleZoomAt(e.clientX, e.clientY);
 });
 
-galleryImg.addEventListener('pointerdown', e => {
-    if (zoomScale === 1 || e.button !== 0) return;
-    panStart = { x: e.clientX - zoomX, y: e.clientY - zoomY };
-    galleryImg.setPointerCapture(e.pointerId);
+// Pointer handling: one pointer pans (when zoomed), two touch pointers pinch-zoom.
+const pointers = new Map();          // pointerId -> { x, y, startX, startY }
+let pinch = null;                    // { dist, midX, midY } while two fingers are down
+let gestureHadPinch = false, lastTap = null;
+
+const pinchState = () => {
+    const [a, b] = [...pointers.values()];
+    return { dist: Math.hypot(b.x - a.x, b.y - a.y), midX: (a.x + b.x) / 2, midY: (a.y + b.y) / 2 };
+};
+function startPanFrom(p) {
+    panStart = { x: p.x - zoomX, y: p.y - zoomY };
     galleryImg.classList.add('panning');
-});
-galleryImg.addEventListener('pointermove', e => {
-    if (!panStart) return;
-    zoomX = e.clientX - panStart.x; zoomY = e.clientY - panStart.y;
-    applyZoom();
-});
+}
 const endPan = () => { panStart = null; galleryImg.classList.remove('panning'); };
-galleryImg.addEventListener('pointerup', endPan);
-galleryImg.addEventListener('pointercancel', endPan);
+
+galleryImg.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    if (pointers.size === 0) gestureHadPinch = false;
+    galleryImg.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY });
+    if (pointers.size === 2) {
+        endPan(); pinch = pinchState(); gestureHadPinch = true;
+    } else if (pointers.size === 1 && zoomScale > 1) {
+        startPanFrom(pointers.get(e.pointerId));
+    }
+});
+
+galleryImg.addEventListener('pointermove', e => {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pinch && pointers.size >= 2) {
+        const now = pinchState();
+        zoomX += now.midX - pinch.midX; zoomY += now.midY - pinch.midY; // move with the fingers
+        applyZoom();
+        if (pinch.dist > 0) zoomAt(now.midX, now.midY, zoomScale * now.dist / pinch.dist);
+        pinch = now;
+    } else if (panStart) {
+        zoomX = p.x - panStart.x; zoomY = p.y - panStart.y;
+        applyZoom();
+    }
+});
+
+function endPointer(e) {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    pointers.delete(e.pointerId);
+
+    // Double-tap (touch only): two quick taps close together toggle zoom.
+    if (e.type === 'pointerup' && e.pointerType === 'touch' && !gestureHadPinch && pointers.size === 0
+        && Math.hypot(p.x - p.startX, p.y - p.startY) < 10) {
+        const t = performance.now();
+        if (lastTap && t - lastTap.t < 300 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) {
+            toggleZoomAt(p.x, p.y); lastTap = null; ignoreDblClickUntil = t + 600;
+        } else {
+            lastTap = { t, x: p.x, y: p.y };
+        }
+    }
+
+    if (pointers.size < 2) pinch = null;
+    if (pointers.size === 1 && zoomScale > 1) startPanFrom(pointers.values().next().value); // lifted one finger: keep panning
+    else endPan();
+}
+galleryImg.addEventListener('pointerup', endPointer);
+galleryImg.addEventListener('pointercancel', endPointer);
 galleryImg.addEventListener('dragstart', e => e.preventDefault());
 
 function resetGallery() {
